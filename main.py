@@ -1,0 +1,24 @@
+from prodopy import spinsystem
+import sympy
+from pulse_sequences import HMQC
+import numpy as np
+#---------------Define spinsystem------------------
+
+spins = spinsystem(2)
+
+spins.groups['C'] = [2,]
+
+spins.groups['H'] = [1,]
+#-------------------Define useful variables---------------
+
+delta = 1/(sympy.symbols('JCH'))
+
+x = 'x'
+y = 'y'
+z = 'z'
+
+#---------------------Use pulse program HMQC, simplify expressions and output results -----------
+
+HMQC(spins,delta)
+spins.simplify()
+spins.cart_observable()
