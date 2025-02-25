@@ -7,8 +7,12 @@ import numpy as np
 spins = spinsystem(2)
 
 spins.groups['C'] = [2,]
-
 spins.groups['H'] = [1,]
+
+spins.add_shifts('H',sympy.symbols('wH'))
+spins.add_shifts('C',sympy.symbols('wC'))
+spins.add_couplings('H','C', sympy.symbols('JCH'))
+
 #-------------------Define useful variables---------------
 
 delta = 1/(sympy.symbols('JCH'))
