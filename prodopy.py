@@ -153,3 +153,13 @@ class spinsystem:
     def clear(self): # sets all values stored in the density_matrix to zero. Use start() or start_with() in order to start over again with the spin system.
         for a in self.density_matrix:
             self.density_matrix[a] = 0
+
+    def keep(self, operators): # define in operators which operators you would like to keep. The value stored in density_matrix for all operators not specified will be set to 0.
+        for magnetization in self.density_matrix:
+            to_keep = False
+            for operator in operators:
+                if operator == magnetization:
+                    to_keep = True
+            if to_keep == False:
+                self.density_matrix[magnetization] = 0
+
