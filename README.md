@@ -3,12 +3,11 @@
 ## Installation
 ProdoPy requires Python 3.8 or newer.
 Clone the repository and install the dependencies:
-  git clone https://github.com/your-org/ProdoPy.git
-  cd ProdoPy
-  pip install -r requirements.txt
-
-## Usage
-
+````
+git clone https://github.com/your-org/ProdoPy.git
+cd ProdoPy
+pip install -r requirements.txt
+````
 ## Usage
 
 ProdoPy allows you to define spin systems, apply pulse sequences, and calculate product operator evolution analytically. Here’s a minimal example using a COSY pulse sequence for two spins:
