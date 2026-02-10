@@ -7,7 +7,7 @@
 
 from prodopy import spinsystem
 import sympy
-from pulse_sequences import HMQC
+from example_pulse_sequences import HMQC
 import numpy as np
 
 #---------------Define spinsystem------------------
@@ -31,3 +31,4 @@ z = 'z'
 HMQC(spins,delta)
 spins.simplify()
 spins.cart()
+
