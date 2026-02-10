@@ -1,3 +1,10 @@
+# Copyright (C) 2026 Ciarán Nevis Baumann
+#
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation;
+# version 2.1 of the License.
+
 import numpy as np
 from itertools import product
 import sympy
@@ -162,4 +169,5 @@ class spinsystem:
                     to_keep = True
             if to_keep == False:
                 self.density_matrix[magnetization] = 0
+
 
