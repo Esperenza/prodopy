@@ -1,5 +1,16 @@
 # ProdoPy
 ## What It Does
+
+ProdoPy is a Python library for simulating NMR experiments using the product operator formalism. It allows users to:
+
+- Define spin-½ systems and groups of nuclei  
+- Add chemical shifts and scalar couplings  
+- Apply selective and nonselective RF pulses  
+- Simulate delays, J-couplings, and pulsed field gradients  
+- Output the resulting product operators in cartesian or polar form  
+
+The program provides analytical expressions for the evolution of spin systems under pulse sequences, enabling both educational demonstrations and computational assistance in NMR pulse sequence development.
+
 ## Installation
 ProdoPy requires Python 3.8 or newer.
 Clone the repository and install the dependencies:
