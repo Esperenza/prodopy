@@ -1,4 +1,5 @@
 # ProdoPy
+*Prod*uct *Op*erator formalism using *Py*thon.
 ## What It Does
 
 ProdoPy is a Python library for simulating NMR experiments using the product operator formalism. It allows users to:
