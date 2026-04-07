@@ -8,7 +8,7 @@
 import numpy as np
 from itertools import product
 import sympy
-from sympy.simplify.fu import TR9
+from sympy.simplify.fu import TR8
 
 def convert_topolar(matrix):
     matrix_polar = {}
@@ -75,8 +75,10 @@ class spinsystem:
         self.basis = {} # initialize basis operators Ix='z', Iy = 'y Iz = 'z', and the identity E = '1'
         self.product_operators = {} # initialize to generate the product operators of the spin system (see for loop in constructor below). Each operator can be accessed with the name: product_operators['y1'] will give the operator [y1] for example
         self.density_matrix = {} # contains the factors that multiply the product operators, which are usually terms consisting of cosines and sines. The factor of each operator can be accessed with the name: density_matrix['y1'] = cos(w1*t) for example
+        self.output_iseverystep = True
         self.couplings = {} # couplings between nuclei
-        self.shifts = {} # shifts of each nuclei
+        self.shifts = {} # shifts of each nucleus
+        self.gammas = {} # gammas of each nulceus
         self.groups = {} # groups of nuclei
         self.basis['z'] = np.matrix('1 0; 0 -1').astype(complex) # for Iz use basis['z']
         self.basis['x'] = np.matrix('0 1; 1 0').astype(complex) # for Ix use basis['x']
@@ -126,12 +128,12 @@ class spinsystem:
                         if (self.density_matrix[a] != 0): # add decoupling: only print if a.find(z)
                             if not set(z) & set(decouple):
                                 print('['+a+']', '*', str(self.density_matrix[a]))
-                print('------1')
+                print('------')
             else:
                 for a in self.density_matrix:
                     if (self.density_matrix[a] != 0):
                         print('['+a+']', '*', str(self.density_matrix[a]))
-                print('------2')
+                print('------')
         else: 
             for a in self.density_matrix:
                 z = [i + 1 for i, c in enumerate(a) if c in ('x','y','z')]
@@ -144,7 +146,12 @@ class spinsystem:
                         if not set(z) & set(decouple):
                             if (self.density_matrix[a] != 0):
                                 print('['+a+']', '*', str(self.density_matrix[a]))
-            print('------3')
+            print('------')
+    
+    def output_step(self, header):
+        if self.output_iseverystep == True:
+            print(header)
+            self.cart(only_observable = False)
 
     def rotate(self, hamiltonian, angle): # uses the operator specified as hamiltonian to rotate all magnetizations of the spinsystem. Use 'z1' to rotate nucleus 1 around the z axis for example. Use 'zz' to couple nucleus 1 and 2 for example.
         b_densities = {} # new terms to add to density_matrix after all operators have been iterated through
@@ -172,6 +179,7 @@ class spinsystem:
             else:
                 hamiltonian += '1'
         self.rotate(hamiltonian,angle)
+        self.output_step("Rotate nucleus " + str(nuc) + " by " + str(angle) + " along " + str(axis) +":")
 
     def channel(self, nucs, angle, axis): # applies a pulse to a group of nuclei. Nuclei groups are defined for each spin system: example_spinsystem.groups['group name'] = [i,...,j] where the number of each nuclei is included in the array [i,...,j]. nucs = 'group name'
         for a in self.groups[nucs]:
@@ -187,10 +195,17 @@ class spinsystem:
             else:
                 hamiltonian += '1'
         self.rotate(hamiltonian,angle)
+        self.output_step("Evolve scalar coupling of nucleus " +str(nuc1)+ " and " +str(nuc2)+ " by "+ angle + ":")
 
     def evolve(self, time): # time evolution of each nuclei based on its omega in self.shifts; no coupling
         for a in self.shifts:
             self.rotate(a, self.shifts[a]*time)
+        self.output_step("Chemical shift evolution of all nuclei for a duration of "+str(time)+":")
+
+    def gradient(self, strength):
+        for a in self.gammas:
+            self.rotate(a, self.gammas[a]*strength)
+        self.output_step("Apply a gradient of strength " +str(strength)+":")
 
     def couple_all(self, time): # evolves the couplings between all nuclei specified in couplings.
         for a in self.couplings:
@@ -210,9 +225,22 @@ class spinsystem:
                 hamiltonian += '1'
         self.shifts[hamiltonian] = shift
 
+    def add_gamma(self, nuc, gamma): # adds a gamma for the nucleus with the number specified in nuc. Nuclei are numbered 1 to n where n is the number of nuclei.
+        hamiltonian = ''
+        for a in range(self.total_nuclei):
+            if a == nuc - 1:
+                hamiltonian += 'z'
+            else:
+                hamiltonian += '1'
+        self.gammas[hamiltonian] = gamma
+
     def add_shifts(self, nucs, shift): # for adding shifts to a group of nuclei. Nuclei groups are defined for each spin system: example_spinsystem.groups['group name'] = [i,...,j] where the number of each nuclei is included in the array [i,...,j]. nucs = 'group name'
         for nuc in self.groups[nucs]:
             self.add_shift(nuc, shift)
+    
+    def add_gammas(self, nucs, gamma): # for adding shifts to a group of nuclei. Nuclei groups are defined for each spin system: example_spinsystem.groups['group name'] = [i,...,j] where the number of each nuclei is included in the array [i,...,j]. nucs = 'group name'
+        for nuc in self.groups[nucs]:
+            self.add_gamma(nuc, gamma)
 
     def add_coupling(self, nuc1, nuc2,coupling): # adds a coupling(coupling constant) for the two nuclei with the numbers specified in nuc1 and nuc2. Nuclei are numbered 1 to n where n is the number of nuclei.
         hamiltonian = ''
@@ -243,6 +271,10 @@ class spinsystem:
             #self.density_matrix[a] = sympy.trigsimp(self.density_matrix[a])
             #self.density_matrix[a] = sympy.simplify(self.density_matrix[a])
             #self.density_matrix[a] = TR9(self.density_matrix[a])
+
+    def prod2sum(self):# converts products to sums 
+        for a in self.density_matrix:
+            self.density_matrix[a] = TR8(self.density_matrix[a])
 
     def start(self, nuc): # defines which nucleus to start with. Will not reset all other product_operators: For that use the clear() function to reset all values to zero.
         hamiltonian = ''
@@ -309,12 +341,12 @@ class spinsystem:
                         if (matrix_polar[a] != 0): # add decoupling: only print if a.find(z)
                             if not set(z) & set(decouple):
                                 print('['+a+']', '*', str(matrix_polar[a]))
-                print('------1')
+                print('------')
             else:
                 for a in matrix_polar:
                     if (matrix_polar[a] != 0):
                         print('['+a+']', '*', str(matrix_polar[a]))
-                print('------2')
+                print('------')
         else: 
             for a in matrix_polar:
                 z = [i + 1 for i, c in enumerate(a) if c in ('+','-','z')]
@@ -327,8 +359,10 @@ class spinsystem:
                         if not set(z) & set(decouple):
                             if (matrix_polar[a] != 0):
                                 print('['+a+']', '*', str(matrix_polar[a]))
-            print('------3')
-            
+            print('------')
+
+
+
     def coherence(self, coherence_lvls):
         matrix_polar = convert_topolar(self.density_matrix)
         for magnetization in matrix_polar:
